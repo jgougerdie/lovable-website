@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-ink-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  body.cursor-none-desktop,
+  body.cursor-none-desktop * {
+    cursor: none !important;
+  }
+
+  ::selection {
+    background: rgba(79, 226, 255, 0.25);
+    color: #f4f4f2;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4fe2ff;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply font-body text-eyebrow uppercase tracking-[0.22em] text-phosphor;
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-content px-6 sm:px-10 lg:px-16;
+  }
+
+  .grain-overlay {
+    @apply pointer-events-none fixed inset-0 z-[60] bg-grain opacity-[0.035] mix-blend-overlay;
+  }
+
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-phosphor focus:px-4 focus:py-2 focus:text-ink-950 focus:font-medium;
+  }
+
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full bg-paper px-7 py-3.5 text-sm font-medium uppercase tracking-[0.08em] text-ink-950 transition-transform duration-300 ease-cinematic hover:scale-[1.03] active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-full border border-ink-border-strong bg-transparent px-7 py-3.5 text-sm font-medium uppercase tracking-[0.08em] text-paper transition-all duration-300 ease-cinematic hover:border-phosphor/60 hover:text-phosphor;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .link-underline {
+    @apply relative after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 after:ease-cinematic hover:after:w-full;
+  }
+}
