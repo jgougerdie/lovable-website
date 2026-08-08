@@ -1,13 +1,21 @@
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { MoveHorizontal } from "lucide-react";
+import { animate, useInView } from "motion/react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { AbstractFrame } from "./AbstractFrame";
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
 export function BeforeAfter() {
   const [percent, setPercent] = useState(50);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isDemoing, setIsDemoing] = useState(false);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const demoStarted = useRef(false);
+  const inView = useInView(containerRef, { once: true, margin: "-15% 0px -15% 0px" });
 
   const updateFromClientX = useCallback((clientX: number) => {
     const el = containerRef.current;
@@ -17,8 +25,52 @@ export function BeforeAfter() {
     setPercent(Math.min(100, Math.max(0, pct)));
   }, []);
 
+  // First time the section enters view, run a brief automatic sweep so the
+  // slider reads as interactive before the user ever touches it.
+  useEffect(() => {
+    if (!inView || demoStarted.current) return;
+    demoStarted.current = true;
+
+    let cancelled = false;
+    setIsDemoing(true);
+
+    const run = async () => {
+      const step = (from: number, to: number, duration: number) =>
+        animate(from, to, {
+          duration,
+          ease: EASE,
+          onUpdate: (v) => {
+            if (!cancelled) setPercent(v);
+          },
+        });
+
+      try {
+        await step(50, 28, 0.85);
+        if (cancelled) return;
+        await step(28, 72, 1.05);
+        if (cancelled) return;
+        await step(72, 50, 0.8);
+      } finally {
+        if (!cancelled) setIsDemoing(false);
+      }
+    };
+
+    void run();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [inView]);
+
+  const stopDemo = () => {
+    if (isDemoing) setIsDemoing(false);
+    demoStarted.current = true;
+  };
+
   const onPointerDown = (e: PointerEvent) => {
+    stopDemo();
     dragging.current = true;
+    setIsDragging(true);
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     updateFromClientX(e.clientX);
   };
@@ -28,12 +80,18 @@ export function BeforeAfter() {
   };
   const onPointerUp = () => {
     dragging.current = false;
+    setIsDragging(false);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    stopDemo();
     if (e.key === "ArrowLeft") setPercent((p) => Math.max(0, p - 4));
     if (e.key === "ArrowRight") setPercent((p) => Math.min(100, p + 4));
+    if (e.key === "Home") setPercent(0);
+    if (e.key === "End") setPercent(100);
   };
+
+  const isLive = isDragging || isDemoing;
 
   return (
     <section className="py-24 sm:py-32">
@@ -48,7 +106,7 @@ export function BeforeAfter() {
         <Reveal>
           <div
             ref={containerRef}
-            className="relative aspect-video w-full touch-none select-none overflow-hidden rounded-sm border border-ink-border"
+            className="group relative aspect-video w-full touch-none select-none overflow-hidden rounded-sm border border-ink-border shadow-elevate-lg"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -71,9 +129,19 @@ export function BeforeAfter() {
               </span>
             </div>
 
+            {/* wide soft glow trailing the divider, most visible while live */}
             <div
-              className="absolute inset-y-0 z-10 w-px bg-paper/80"
-              style={{ left: `${percent}%` }}
+              className="pointer-events-none absolute inset-y-0 z-[5] w-24 -translate-x-1/2 bg-phosphor/25 blur-2xl transition-opacity duration-500 ease-cinematic"
+              style={{ left: `${percent}%`, opacity: isLive ? 0.9 : 0.35 }}
+            />
+
+            <div
+              className="absolute inset-y-0 z-10 w-px bg-gradient-to-b from-transparent via-paper/90 to-transparent"
+              style={{
+                left: `${percent}%`,
+                transition: isLive ? "none" : `left 260ms cubic-bezier(${EASE.join(",")})`,
+                boxShadow: isLive ? "0 0 24px 1px rgba(79,226,255,0.55)" : "0 0 10px 0 rgba(79,226,255,0.25)",
+              }}
             >
               <div
                 role="slider"
@@ -83,8 +151,20 @@ export function BeforeAfter() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 onKeyDown={onKeyDown}
-                className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-white/30 bg-ink-950/80 text-paper shadow-[0_0_20px_rgba(0,0,0,0.4)] backdrop-blur-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-phosphor"
+                className="absolute left-1/2 top-1/2 flex items-center justify-center rounded-full border border-white/30 bg-ink-950/80 text-paper backdrop-blur-md transition-[width,height,box-shadow,border-color] duration-300 ease-cinematic focus-visible:outline focus-visible:outline-2 focus-visible:outline-phosphor"
+                style={{
+                  width: isDragging ? 52 : 44,
+                  height: isDragging ? 52 : 44,
+                  transform: "translate(-50%, -50%)",
+                  boxShadow: isDragging
+                    ? "0 0 0 6px rgba(79,226,255,0.16), 0 0 32px 4px rgba(79,226,255,0.55), 0 8px 20px rgba(0,0,0,0.45)"
+                    : "0 0 0 0 rgba(79,226,255,0), 0 0 20px rgba(0,0,0,0.4)",
+                  borderColor: isDragging ? "rgba(79,226,255,0.6)" : "rgba(255,255,255,0.3)",
+                }}
               >
+                {!isDragging && !isDemoing && (
+                  <span className="absolute inset-0 -z-10 animate-pulse-glow rounded-full bg-phosphor/20 blur-md" />
+                )}
                 <MoveHorizontal className="h-4 w-4" />
               </div>
             </div>
