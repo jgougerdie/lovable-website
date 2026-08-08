@@ -4,6 +4,7 @@ import { effectPreviews } from "@/data/effects";
 import { PatternPreview } from "@/components/ui/PatternPreview";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { cn } from "@/lib/utils";
 
 function EffectCard({ effect, index }: { effect: (typeof effectPreviews)[number]; index: number }) {
@@ -14,13 +15,14 @@ function EffectCard({ effect, index }: { effect: (typeof effectPreviews)[number]
       delay={Math.min(index * 0.04, 0.24)}
       className="w-[70vw] max-w-[300px] flex-shrink-0 snap-start sm:w-[38vw] lg:w-[280px]"
     >
+      <TiltCard className="group rounded-sm shadow-none transition-shadow duration-500 hover:shadow-elevate">
       <button
         type="button"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        className="group relative block aspect-[3/4] w-full overflow-hidden rounded-sm border border-ink-border text-left"
+        className="relative block aspect-[3/4] w-full overflow-hidden rounded-sm border border-ink-border text-left"
       >
         <PatternPreview pattern={effect.pattern} accent={effect.accent} animated={hovered} className="h-full w-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent" />
@@ -39,6 +41,7 @@ function EffectCard({ effect, index }: { effect: (typeof effectPreviews)[number]
           <p className="mt-1 text-sm text-paper-muted">{effect.description}</p>
         </div>
       </button>
+      </TiltCard>
     </Reveal>
   );
 }

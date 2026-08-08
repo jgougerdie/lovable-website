@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import type { Product } from "@/data/types";
 import { PatternPreview } from "@/components/ui/PatternPreview";
 import { PriceTag } from "@/components/ui/PriceTag";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { useStore } from "@/context/StoreContext";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,7 @@ export function ProductCard({ product }: { product: Product }) {
       initial="rest"
       animate="rest"
     >
+      <TiltCard className="rounded-sm shadow-none transition-shadow duration-500 group-hover:shadow-elevate">
       <Link
         to={`/product/${product.slug}`}
         className="relative block aspect-[4/5] overflow-hidden rounded-sm border border-ink-border bg-ink-800"
@@ -77,6 +79,7 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </motion.div>
       </Link>
+      </TiltCard>
 
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">

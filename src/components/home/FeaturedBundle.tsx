@@ -5,12 +5,13 @@ import { formatPrice } from "@/lib/utils";
 import { PatternPreview } from "@/components/ui/PatternPreview";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Reveal } from "@/components/ui/Reveal";
+import { CountUp } from "@/components/ui/CountUp";
 
 export function FeaturedBundle() {
   return (
     <section className="relative overflow-hidden py-24 sm:py-32">
       <div className="container-page">
-        <div className="relative overflow-hidden rounded-sm border border-ink-border">
+        <div className="relative overflow-hidden rounded-sm border border-ink-border shadow-elevate-lg">
           <div className="absolute inset-0">
             <PatternPreview pattern="burn" accent="violet" className="h-full w-full" />
           </div>
@@ -35,7 +36,7 @@ export function FeaturedBundle() {
               <Reveal delay={0.15} className="mt-10 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3">
                 {bundle.stats.map((s) => (
                   <div key={s.label}>
-                    <p className="font-display text-3xl font-medium text-phosphor">{s.value}</p>
+                    <CountUp value={s.value} className="font-display text-3xl font-medium text-phosphor" />
                     <p className="mt-1 text-xs uppercase tracking-[0.1em] text-paper-dim">{s.label}</p>
                   </div>
                 ))}
@@ -45,10 +46,10 @@ export function FeaturedBundle() {
             <div className="flex flex-col justify-end gap-6 lg:items-end lg:text-right">
               <Reveal delay={0.1}>
                 <div className="flex items-baseline gap-3 lg:justify-end">
-                  <span className="font-display text-4xl font-medium text-paper sm:text-5xl">
+                  <span className="font-display text-4xl font-medium tabular-nums text-paper sm:text-5xl">
                     {formatPrice(bundle.price)}
                   </span>
-                  <span className="text-paper-dim line-through">{formatPrice(bundle.compareAtPrice)}</span>
+                  <span className="tabular-nums text-paper-dim line-through">{formatPrice(bundle.compareAtPrice)}</span>
                 </div>
                 <p className="mt-2 text-sm text-paper-dim">One-time payment. Lifetime access &amp; updates.</p>
               </Reveal>

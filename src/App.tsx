@@ -1,10 +1,12 @@
 import { Suspense, lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 import { StoreProvider } from "@/context/StoreContext";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import { Cursor } from "@/components/layout/Cursor";
 
 const Home = lazy(() => import("@/pages/Home"));
 const Products = lazy(() => import("@/pages/Products"));
@@ -21,18 +23,19 @@ function PageLoader() {
   );
 }
 
-export default function App() {
+function AnimatedRoutes() {
+  const location = useLocation();
   return (
-    <StoreProvider>
-      <a href="#main-content" className="skip-link">
-        Skip to content
-      </a>
-      <div className="grain-overlay" />
-      <ScrollToTop />
-      <Header />
-      <main id="main-content">
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -16 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      >
         <Suspense fallback={<PageLoader />}>
-          <Routes>
+          <Routes location={location}>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />
             <Route path="/products/:category" element={<Products />} />
@@ -42,6 +45,23 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+export default function App() {
+  return (
+    <StoreProvider>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      <div className="grain-overlay" />
+      <Cursor />
+      <ScrollToTop />
+      <Header />
+      <main id="main-content">
+        <AnimatedRoutes />
       </main>
       <Footer />
       <CartDrawer />

@@ -51,6 +51,14 @@ export default {
       maxWidth: {
         content: "1440px",
       },
+      boxShadow: {
+        elevate:
+          "0 1px 2px rgba(0,0,0,0.5), 0 12px 28px -10px rgba(0,0,0,0.6), 0 0 48px -24px rgba(79,226,255,0.35)",
+        "elevate-violet":
+          "0 1px 2px rgba(0,0,0,0.5), 0 12px 28px -10px rgba(0,0,0,0.6), 0 0 48px -24px rgba(140,124,255,0.35)",
+        "elevate-lg":
+          "0 4px 12px rgba(0,0,0,0.55), 0 32px 72px -24px rgba(0,0,0,0.65), 0 0 90px -30px rgba(79,226,255,0.25)",
+      },
       backgroundImage: {
         "grain": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E\")",
       },

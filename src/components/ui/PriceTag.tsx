@@ -11,11 +11,13 @@ interface PriceTagProps {
 export function PriceTag({ price, compareAtPrice, className, size = "sm" }: PriceTagProps) {
   return (
     <div className={cn("flex items-baseline gap-2", className)}>
-      <span className={cn("font-display font-medium text-paper", size === "lg" ? "text-2xl" : "text-base")}>
+      <span
+        className={cn("font-display font-medium tabular-nums text-paper", size === "lg" ? "text-2xl" : "text-base")}
+      >
         {formatPrice(price)}
       </span>
       {compareAtPrice && (
-        <span className="text-sm text-paper-dim line-through">{formatPrice(compareAtPrice)}</span>
+        <span className="text-sm tabular-nums text-paper-dim line-through">{formatPrice(compareAtPrice)}</span>
       )}
     </div>
   );

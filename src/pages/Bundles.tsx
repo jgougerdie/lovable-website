@@ -61,8 +61,8 @@ export default function Bundles() {
 
             <Reveal delay={0.08}>
               <div className="mt-8 flex items-baseline gap-3">
-                <span className="font-display text-4xl font-medium text-paper">{formatPrice(bundle.price)}</span>
-                <span className="text-paper-dim line-through">{formatPrice(bundle.compareAtPrice)}</span>
+                <span className="font-display text-4xl font-medium tabular-nums text-paper">{formatPrice(bundle.price)}</span>
+                <span className="tabular-nums text-paper-dim line-through">{formatPrice(bundle.compareAtPrice)}</span>
               </div>
               <p className="mt-2 text-sm text-paper-dim">One-time payment. Lifetime access &amp; every future release.</p>
             </Reveal>

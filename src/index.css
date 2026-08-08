@@ -26,6 +26,11 @@
     }
   }
 
+  body.cursor-none-desktop,
+  body.cursor-none-desktop * {
+    cursor: none !important;
+  }
+
   ::selection {
     background: rgba(79, 226, 255, 0.25);
     color: #f4f4f2;
